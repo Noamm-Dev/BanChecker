@@ -2,7 +2,7 @@ use crate::punishment_tracker::POLL_INTERVAL;
 use crate::state::AppState;
 use crate::ApiResponse;
 use axum::extract::State;
-use axum::http::header;
+use axum::http::{header, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
 use serde::Serialize;
@@ -37,10 +37,10 @@ pub async fn punishments(State(state): State<AppState>) -> Response {
 
     let snapshot = match snapshot {
         Ok(Some(snapshot)) => snapshot,
-        Ok(None) => return error("No punishment stats fetched yet"),
+        Ok(None) => return error(StatusCode::SERVICE_UNAVAILABLE, "No punishment stats fetched yet"),
         Err(err) => {
             tracing::error!("Failed to read punishment stats: {err}");
-            return error("Database error");
+            return error(StatusCode::INTERNAL_SERVER_ERROR, "Database error");
         }
     };
 
@@ -59,10 +59,10 @@ pub async fn recent_punishments(State(state): State<AppState>) -> Response {
 
     let recent = match recent {
         Ok(Some(recent)) => recent,
-        Ok(None) => return error("Not enough punishment stats fetched yet"),
+        Ok(None) => return error(StatusCode::SERVICE_UNAVAILABLE, "Not enough punishment stats fetched yet"),
         Err(err) => {
             tracing::error!("Failed to read recent punishments: {err}");
-            return error("Database error");
+            return error(StatusCode::INTERNAL_SERVER_ERROR, "Database error");
         }
     };
 
@@ -79,8 +79,9 @@ fn cached<T: Serialize>(fetched_at: i64, data: T) -> Response {
     ).into_response()
 }
 
-fn error(message: &str) -> Response {
+fn error(status: StatusCode, message: &str) -> Response {
     (
+        status,
         [(header::CACHE_CONTROL, "no-store")],
         Json(ApiResponse::<()>::Err { success: false, error: message.to_string() })
     ).into_response()
