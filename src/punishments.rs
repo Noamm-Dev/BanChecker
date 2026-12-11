@@ -23,7 +23,7 @@ pub struct PunishmentSnapshot {
 
 #[derive(Serialize, FromRow)]
 pub struct RecentPunishments {
-    since: i64,
+    #[serde(skip)]
     until: i64,
     watchdog: i64,
     staff: i64,
@@ -51,7 +51,7 @@ pub async fn recent_punishments(State(state): State<AppState>) -> Response {
     let recent = sqlx::query_as::<_, RecentPunishments>(
         "WITH latest AS (SELECT * FROM punishment_stats ORDER BY id DESC LIMIT 1), \
         past AS (SELECT * FROM punishment_stats WHERE fetched_at <= (SELECT fetched_at FROM latest) - ? ORDER BY id DESC LIMIT 1) \
-        SELECT past.fetched_at AS since, latest.fetched_at AS until, \
+        SELECT latest.fetched_at AS until, \
         latest.watchdog_total - past.watchdog_total AS watchdog, \
         latest.staff_total - past.staff_total AS staff \
         FROM latest, past"
