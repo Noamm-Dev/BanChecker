@@ -1,4 +1,4 @@
-use crate::services::punishment_tracker::POLL_INTERVAL;
+use crate::punishment_tracker::POLL_INTERVAL;
 use crate::state::AppState;
 use crate::ApiResponse;
 use axum::extract::State;

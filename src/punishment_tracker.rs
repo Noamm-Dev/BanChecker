@@ -72,12 +72,12 @@ impl PunishmentTracker {
             (watchdog_last_minute, watchdog_rolling_daily, watchdog_total, staff_rolling_daily, staff_total) \
             VALUES (?, ?, ?, ?, ?)"
         )
-            .bind(stats.watchdog_last_minute)
-            .bind(stats.watchdog_rolling_daily)
-            .bind(stats.watchdog_total)
-            .bind(stats.staff_rolling_daily)
-            .bind(stats.staff_total)
-            .execute(&self.state.db).await?;
+        .bind(stats.watchdog_last_minute)
+        .bind(stats.watchdog_rolling_daily)
+        .bind(stats.watchdog_total)
+        .bind(stats.staff_rolling_daily)
+        .bind(stats.staff_total)
+        .execute(&self.state.db).await?;
 
         Ok(())
     }

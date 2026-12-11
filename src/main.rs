@@ -1,9 +1,7 @@
-mod routes;
-mod services;
+mod punishment_tracker;
+mod punishments;
 mod state;
 
-use crate::routes::punishments::{punishments, recent_punishments};
-use crate::services::punishment_tracker::PunishmentTracker;
 use crate::state::AppState;
 use axum::http::StatusCode;
 use axum::routing::get;
@@ -17,6 +15,9 @@ use tower_http::compression::CompressionLayer;
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::EnvFilter;
+
+use crate::punishment_tracker::PunishmentTracker;
+use crate::punishments::{punishments, recent_punishments};
 
 #[tokio::main]
 async fn main() {
