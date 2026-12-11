@@ -21,3 +21,8 @@ target/
 #.idea/
 .env
 .idea/
+
+# SQLite
+*.db
+*.db-shm
+*.db-wal

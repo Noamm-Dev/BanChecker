@@ -1,2 +1,1 @@
-pub mod health;
-pub mod test;
+pub mod punishments;
