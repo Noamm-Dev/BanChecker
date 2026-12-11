@@ -2,11 +2,12 @@
 name = "BanCheker"
 version = "1.0.0"
 edition = "2024"
+repository = "https://github.com/Noamm-Dev/BanChecker"
 
 [dependencies]
 axum = { version = "0.8.4" }
 tokio = { version = "1.45.1", features = ["full"] }
-tower-http = { version = "0.7.1", features = ["compression-full", "trace", "timeout"] }
+tower-http = { version = "0.7.1", features = ["compression-full", "trace", "timeout", "set-header", "cors"] }
 serde = { version = "1.0.219", features = ["derive"] }
 tracing = { version = "0.1.41" }
 tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }

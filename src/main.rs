@@ -3,7 +3,7 @@ mod punishments;
 mod state;
 
 use crate::state::AppState;
-use axum::http::StatusCode;
+use axum::http::{HeaderName, HeaderValue, StatusCode};
 use axum::routing::get;
 use axum::Router;
 use serde::Serialize;
@@ -12,6 +12,8 @@ use std::net::SocketAddr;
 use std::time::Duration;
 use tokio::net::TcpListener;
 use tower_http::compression::CompressionLayer;
+use tower_http::cors::{Any, CorsLayer};
+use tower_http::set_header::SetResponseHeaderLayer;
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::EnvFilter;
@@ -37,6 +39,8 @@ async fn main() {
         .layer(CompressionLayer::new())
         .layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, Duration::from_secs(10)))
         .layer(TraceLayer::new_for_http())
+        .layer(CorsLayer::new().allow_origin(Any).expose_headers(Any))
+        .layer(SetResponseHeaderLayer::overriding(HeaderName::from_static("x-source-code"), HeaderValue::from_static(env!("CARGO_PKG_REPOSITORY"))))
         .with_state(state)
         ;
 

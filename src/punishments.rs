@@ -2,7 +2,7 @@ use crate::punishment_tracker::POLL_INTERVAL;
 use crate::state::AppState;
 use crate::ApiResponse;
 use axum::extract::State;
-use axum::http::{header, StatusCode};
+use axum::http::{header, HeaderName, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
 use serde::Serialize;
@@ -74,7 +74,10 @@ fn cached<T: Serialize>(fetched_at: i64, data: T) -> Response {
     let ttl = (POLL_INTERVAL.as_secs() as i64 - (now - fetched_at)).max(0);
 
     (
-        [(header::CACHE_CONTROL, format!("public, s-maxage={ttl}"))],
+        [
+            (header::CACHE_CONTROL, format!("public, s-maxage={ttl}")),
+            (HeaderName::from_static("updates_in"), ttl.to_string()),
+        ],
         Json(ApiResponse::Ok { success: true, data })
     ).into_response()
 }
