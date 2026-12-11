@@ -25,8 +25,8 @@ async fn main() {
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
         .init();
 
-    let database_url = env::var("DATABASE_URL").unwrap_or_else(|_| "sqlite://data.db".to_string());
-    let state = AppState::new(&database_url).await;
+    let database_path = env::var("DATABASE_PATH").unwrap_or_else(|_| "data.db".to_string());
+    let state = AppState::new(&database_path).await;
 
     tokio::spawn(PunishmentTracker::new(state.clone()).await.run());
 
