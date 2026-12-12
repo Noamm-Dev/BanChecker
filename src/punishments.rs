@@ -9,8 +9,6 @@ use serde::Serialize;
 use sqlx::FromRow;
 use std::time::{Duration, UNIX_EPOCH};
 
-const RECENT_WINDOW: Duration = Duration::from_secs(5 * 60);
-
 #[derive(Serialize, FromRow)]
 pub struct PunishmentSnapshot {
     fetched_at: i64,
@@ -47,7 +45,7 @@ pub async fn punishments(State(state): State<AppState>) -> Response {
     cached(snapshot.fetched_at, snapshot)
 }
 
-pub async fn recent_punishments(State(state): State<AppState>) -> Response {
+pub async fn recent_punishments(State(state): State<AppState>, since: Duration) -> Response {
     let recent = sqlx::query_as::<_, RecentPunishments>(
         "WITH latest AS (SELECT * FROM punishment_stats ORDER BY id DESC LIMIT 1), \
         past AS (SELECT * FROM punishment_stats WHERE fetched_at <= (SELECT fetched_at FROM latest) - ? ORDER BY id DESC LIMIT 1) \
@@ -55,7 +53,7 @@ pub async fn recent_punishments(State(state): State<AppState>) -> Response {
         latest.watchdog_total - past.watchdog_total AS watchdog, \
         latest.staff_total - past.staff_total AS staff \
         FROM latest, past"
-    ).bind(RECENT_WINDOW.as_secs() as i64).fetch_optional(&state.db).await;
+    ).bind(since.as_secs() as i64).fetch_optional(&state.db).await;
 
     let recent = match recent {
         Ok(Some(recent)) => recent,

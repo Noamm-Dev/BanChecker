@@ -34,10 +34,10 @@ The latest snapshot.
 }
 ```
 
-### `GET /punishments/5min`
+### `GET /punishments/5min | /punishments/15min`
 
 Bans between the latest snapshot and the one from 5 minutes before it.
-Returns `503` until it has 5 minutes of data.
+Returns `503` until it has enough minutes of data.
 
 ```json
 {
