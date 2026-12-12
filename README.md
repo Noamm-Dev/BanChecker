@@ -55,24 +55,6 @@ Errors look like this, with a `503` while there's no data yet and a `500` if the
 { "success": false, "error": "No punishment stats fetched yet" }
 ```
 
-## Headers
-
-| Header          | Description                                                                 |
-|-----------------|-----------------------------------------------------------------------------|
-| `updates_in`    | seconds left until the next poll, on both `/punishments` endpoints          |
-| `Cache-Control` | `public, s-maxage=<updates_in>` on data, `no-store` on errors               |
-| `x-source-code` | link to this repo, on every response                                        |
-
-CORS is open (`Access-Control-Allow-Origin: *`) and every header is exposed, so you can call it from a browser.
-
-## Docker
-
-Every push to `master` builds `ghcr.io/noamm-dev/banchecker:latest`. The database is saved in `/data`, so mount it to keep your history:
-
-```sh
-docker run -d -p 3000:3000 -e HYPIXEL_API_KEY=your-key -v ./data:/data ghcr.io/noamm-dev/banchecker:latest
-```
-
 ## License
 
 [BSD 3-Clause](LICENSE).
